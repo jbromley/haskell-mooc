@@ -146,10 +146,10 @@ instance Foldable TwoList where
 -- Figuring out what the Functor instance should do is most of the
 -- puzzle.
 
-data Fun a = Fun (Int -> a)
+newtype Fun a = Fun (Int -> a)
 
 runFun :: Fun a -> Int -> a
-runFun (Fun f) x = f x
+runFun (Fun f) = f
 
 instance Functor Fun where
   fmap f (Fun g) = Fun (f . g)
@@ -210,9 +210,11 @@ data Tree a = Leaf | Node a (Tree a) (Tree a)
 
 instance Functor Tree where
   fmap _ Leaf = Leaf
+  fmap f (Node x l r) = Node (f x) (fmap f l) (fmap f r)
 
 sumTree :: (Monoid m) => Tree m -> m
-sumTree = todo
+sumTree Leaf = mempty
+sumTree (Node x l r) = sumTree l <> x <> sumTree r
 
 instance Foldable Tree where
   foldMap f t = sumTree (fmap f t)
